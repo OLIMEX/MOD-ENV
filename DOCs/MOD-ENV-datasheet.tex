@@ -1,0 +1,193 @@
+% Build with: tectonic MOD-ENV-datasheet.tex
+% Keep MOD-ENV-top.jpg and MOD-ENV-schematic-RevB.pdf beside this file.
+\documentclass[11pt,a4paper]{report}
+\usepackage[T1]{fontenc}
+\usepackage[margin=22mm,headheight=15pt,headsep=16pt]{geometry}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx,xcolor,fancyhdr}
+\usepackage{hyperref}
+\renewcommand{\familydefault}{\sfdefault}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\definecolor{OlimexRed}{HTML}{A41E26}
+\hypersetup{colorlinks=true,urlcolor=OlimexRed,
+  pdftitle={MOD-ENV Board Datasheet (Revision A)}}
+\newcommand{\docrev}{A}
+\newcommand{\olimexsite}{\href{https://www.olimex.com}{www.olimex.com}}
+\newcommand{\iic}{I\textsuperscript{2}C}
+\newcommand{\productlink}{https://www.olimex.com/Products/Modules/Sensors/MOD-ENV/}
+\newcommand{\hardwarelink}{https://github.com/OLIMEX/MOD-ENV/tree/master/HARDWARE/REV-B}
+\newcommand{\boschlink}{https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedright
+\renewcommand{\arraystretch}{1.2}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{OlimexRed} OLIMEX}
+\fancyhead[R]{\sffamily MOD-ENV Board Datasheet}
+\fancyfoot[L]{\small\sffamily Revision \docrev\enspace|\enspace\olimexsite}
+\fancyfoot[R]{\small\sffamily\thepage}
+\fancypagestyle{plain}{}
+\newsavebox{\coverphoto}
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  {\parindent\z@\raggedright\normalfont
+   \LARGE\bfseries \@chapapp\space\thechapter\par\nobreak
+   \vskip 6pt
+   \Large #1\par\nobreak
+   \vskip 17pt}}
+\renewcommand{\@makeschapterhead}[1]{%
+  {\parindent\z@\raggedright\normalfont
+   \LARGE\bfseries #1\par\nobreak
+   \vskip 17pt}}
+\makeatother
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{15mm}
+  {\Large\sffamily\bfseries\color{OlimexRed} OLIMEX\par}
+  \vspace{16mm}
+  {\Huge\sffamily\bfseries MOD-ENV\par}
+  {\Large Environmental and indoor air quality module\par}
+  \vspace{5mm}
+  {\large\sffamily BOARD DATASHEET\par}
+  {\normalsize Open Source Hardware\par}
+  \vspace{12mm}
+  % Clip the surrounding white margin in the PDF. The original JPEG is unchanged.
+  \sbox{\coverphoto}{\includegraphics{MOD-ENV-top.jpg}}
+  \edef\placecoverphoto{\noexpand\includegraphics[trim={%
+    \the\dimexpr.035\wd\coverphoto\relax\space
+    \the\dimexpr.16\ht\coverphoto\relax\space
+    \the\dimexpr.035\wd\coverphoto\relax\space
+    \the\dimexpr.16\ht\coverphoto\relax},clip,width=112mm,height=88mm,keepaspectratio]{MOD-ENV-top.jpg}}
+  \placecoverphoto
+  \par\vfill
+  {\small Document revision \docrev\enspace|\enspace \olimexsite
+    \enspace|\enspace 9 December 2026\par}
+\end{center}
+\clearpage
+\setcounter{tocdepth}{0}
+\tableofcontents
+
+\chapter{Overview}
+MOD-ENV is an Open Source Hardware board for monitoring environmental
+conditions and indoor air quality. The Bosch BME280 measures temperature,
+relative humidity, and barometric pressure. The CCS811B gas sensor reports
+equivalent carbon dioxide (eCO\textsubscript{2}) and equivalent total volatile
+organic compounds (eTVOC) based on its gas sensor response.
+Olimex provides the \href{\hardwarelink}{KiCad schematic and PCB design sources}.
+The board is \href{https://certification.oshwa.org/bg000023.html}{OSHWA certified (BG000023)}.
+
+\section*{Module specifications}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Parameter & Value \\
+\midrule
+Supply and host logic & 3.3~V nominal \\
+Host interface & \iic\ through the 10-pin UEXT connector \\
+7-bit \iic\ addresses & BME280 at \texttt{0x77}, CCS811B at \texttt{0x5A} \\
+Included accessory & UEXT ribbon cable \\
+\bottomrule
+\end{tabularx}
+
+\section*{Sensor outputs}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Sensor & Published characteristics \\
+\midrule
+BME280 & $-40$ to $+85\,^\circ$C operating temperature, 0--100\% relative
+humidity, and 300--1100~hPa pressure range per Bosch. \\
+CCS811B & eCO\textsubscript{2} in ppm and eTVOC in ppb. The gas sensor estimates
+these values from its response to VOCs. For direct CO\textsubscript{2}
+measurement, use a dedicated CO\textsubscript{2} sensor. \\
+\bottomrule
+\end{tabularx}
+
+\chapter{Setup}
+\begin{enumerate}
+  \item Turn off the host and connect the supplied UEXT cable. Align pin~1
+        at both ends.
+  \item Power the host and enable UEXT power if the host controls it.
+        Use 3.3~V for the supply and logic.
+  \item Scan the \iic\ bus and check for both \texttt{0x77} and \texttt{0x5A}.
+        Run the example for your host to verify readings from both sensors.
+\end{enumerate}
+
+Allow the CCS811B to stabilize before interpreting its readings. Consult
+its datasheet for burn-in and run-in guidance. The CCS811B also accepts
+temperature and humidity data from the BME280 for environmental compensation.
+
+\chapter{Hardware}
+\section*{UEXT connector (CON1)}
+\begin{tabularx}{\linewidth}{@{}llY@{}}
+\toprule
+Pin & Signal & Function \\
+\midrule
+1 & VDD & 3.3~V module supply input \\
+2 & GND & Ground \\
+3 & nRESET path & Optional CCS811B reset connection through R3 (not fitted in revision B) \\
+4 & nINT path & Optional CCS811B interrupt connection through R2 (not fitted in revision B) \\
+5 & SCL & Shared \iic\ clock \\
+6 & SDA & Shared \iic\ data \\
+7--10 & NC & Unconnected on revision B \\
+\bottomrule
+\end{tabularx}
+
+Both sensors share the same bus. The BME280 SDO pin is tied high to select
+\texttt{0x77}. The CCS811B ADDR pin is pulled low to select \texttt{0x5A}.
+The revision B schematic shows 4.7~k$\Omega$ pull-ups on SDA and SCL
+and ties CCS811B nWAKE to ground through R6.
+
+\chapter{Software and examples}
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}Y@{}}
+\toprule
+Environment & Reference \\
+\midrule
+ESP32-POE2 / Arduino &
+  \href{https://github.com/OLIMEX/ESP32-POE2/blob/main/SOFTWARE/ARDUINO/MOD-ENV-ESP32/MOD-ENV-ESP32.ino}{Olimex MOD-ENV demo}.
+  Uses the Adafruit BME280 and CCS811 libraries and prints readings from both sensors. \\
+Olimex AVR / Arduino &
+  \href{https://github.com/OLIMEX/Arduino_configurations/tree/master/AVR}{Olimex Arduino package with the MOD-ENV example}.
+  See the \href{https://www.olimex.com/Products/Duino/_resources/Arduino_instructions.pdf}{Olimex Arduino package instructions}. \\
+MicroPython &
+  \href{https://github.com/robert-hh/BME280}{BME280 MicroPython driver}.
+  Set the address to \texttt{0x77}. This driver covers the BME280.
+  The CCS811B requires a separate driver. \\
+\bottomrule
+\end{tabularx}
+
+When adapting an example to a different board, use that host's UEXT
+\iic\ pins and power settings. Check the addresses for both sensors
+before troubleshooting the application code.
+
+\chapter{Schematic}
+The circuit below is an enlarged view of the official revision B schematic.
+Olimex provides the \href{https://github.com/OLIMEX/MOD-ENV/blob/master/HARDWARE/REV-B/MOD-ENV_revB.pdf}{full schematic sheet}
+and the \href{\hardwarelink}{editable KiCad files}.
+
+\begin{center}
+  \includegraphics[trim={65bp 247bp 425bp 125bp},clip,width=\linewidth]{MOD-ENV-schematic-RevB.pdf}
+\end{center}
+
+\chapter{Reference documents and revision history}
+\section*{Reference documents}
+\begin{itemize}
+  \item \href{\productlink}{Olimex MOD-ENV product page} with current hardware,
+        software, and conformity links.
+  \item \href{\hardwarelink}{Olimex MOD-ENV KiCad design sources}.
+  \item \href{\boschlink}{Bosch Sensortec BME280 documentation}.
+  \item \href{https://www.olimex.com/Products/Modules/Sensors/MOD-ENV/resources/CCS811_DS000459_3-00.pdf}{CCS811 datasheet}
+        for operating modes, gas sensor outputs, and compensation.
+\end{itemize}
+
+\section*{Revision history}
+\begin{tabularx}{\linewidth}{@{}llY@{}}
+\toprule
+Document & Date & Change \\
+\midrule
+\docrev & 2026-12-09 & Initial release. \\
+\bottomrule
+\end{tabularx}
+\end{document}
